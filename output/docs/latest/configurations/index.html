@@ -146,6 +146,10 @@
                             </li class="topnav-page-selection">
                         
                             <li class="topnav-page-selection">
+                            <a   href="https://amoro.apache.org/docs/latest/../../docs/0.9.0/">0.9.0-incubating</a>
+                            </li class="topnav-page-selection">
+                        
+                            <li class="topnav-page-selection">
                             <a   href="https://amoro.apache.org/docs/latest/../../docs/0.8.1/">0.8.1-incubating</a>
                             </li class="topnav-page-selection">
                         
@@ -305,6 +309,8 @@
         
             
         
+            
+        
     
 
     
@@ -411,6 +417,10 @@
                     
                         <li>
                             <a href="../self-optimizing/">Self-Optimizing</a>
+                        </li>
+                    
+                        <li>
+                            <a href="../process/">Processes</a>
                         </li>
                     
                         <li>
@@ -553,6 +563,14 @@
                             <a href="../mixed-hive-format/">Mixed-Hive</a>
                         </li>
                     
+                        <li>
+                            <a href="../hudi-format/">Hudi</a>
+                        </li>
+                    
+                        <li>
+                            <a href="../lance-format/">Lance</a>
+                        </li>
+                    
                 </ul>
         </div>
             
@@ -659,7 +677,7 @@
                         <p>This documentation reflects the <code>latest</code> development version and may change before the next official release.</p>
                         <p>
                             For the latest stable documentation, see
-                            <a href="https://amoro.apache.org/docs/latest/../../docs/0.8.1/"><strong>0.8.1-incubating</strong></a>.
+                            <a href="https://amoro.apache.org/docs/latest/../../docs/0.9.0/"><strong>0.9.0-incubating</strong></a>.
                         </p>
                     </div>
                     <!--
@@ -691,6 +709,8 @@ modified through <a href="../using-tables/#modify-table">Alter Table</a> operati
 <li>Engine: If tuning is required in the engines, then consider configuring it at the engine level, refer to
 <a href="../spark-configuration/">Spark</a> and <a href="../flink-dml/">Flink</a>.</li>
 </ul>
+<h2 id="process-related-table-properties">Process-related table properties</h2>
+<p>Many data-cleaning and tag actions are controlled by table properties. These properties work together with the process factory and execution engine configuration described in <a href="../process/">Processes</a> and the <a href="../deployment/">Deployment guide</a>.</p>
 <h2 id="self-optimizing-configurations">Self-optimizing configurations</h2>
 <p>Self-optimizing configurations are applicable to both Iceberg Format and Mixed streaming Format.</p>
 <table>
@@ -800,7 +820,7 @@ modified through <a href="../using-tables/#modify-table">Alter Table</a> operati
 			<tr>
 					<td>self-optimizing.rewrite.use-parquet-row-group-merge.enabled</td>
 					<td>false</td>
-					<td>Whether to enable parquet row-group merge for eligible Iceberg V2 table rewrites of Parquet files without delete files, bloom filters, sort order, schema incompatibilities, or spec mismatches; otherwise falls back to row-based rewrite.</td>
+					<td>Whether to enable parquet row-group merge for eligible Iceberg V2 table rewrites with unencrypted input and output files, without delete files, sort order, schema incompatibilities, or spec mismatches. Copy failures fall back to row-based rewrite.</td>
 			</tr>
 			<tr>
 					<td>self-optimizing.rewrite.use-parquet-row-group-merge.min-avg-row-group-size-bytes</td>
@@ -1160,6 +1180,7 @@ soon.</p>
         <nav id="TableOfContents">
   <ul>
     <li><a href="#multi-level-configuration-management">Multi-level configuration management</a></li>
+    <li><a href="#process-related-table-properties">Process-related table properties</a></li>
     <li><a href="#self-optimizing-configurations">Self-optimizing configurations</a></li>
     <li><a href="#data-cleaning-configuratio">Data-cleaning configuratio</a></li>
     <li><a href="#tags-configurations">Tags configurations</a></li>

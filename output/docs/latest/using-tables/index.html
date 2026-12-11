@@ -146,6 +146,10 @@
                             </li class="topnav-page-selection">
                         
                             <li class="topnav-page-selection">
+                            <a   href="https://amoro.apache.org/docs/latest/../../docs/0.9.0/">0.9.0-incubating</a>
+                            </li class="topnav-page-selection">
+                        
+                            <li class="topnav-page-selection">
                             <a   href="https://amoro.apache.org/docs/latest/../../docs/0.8.1/">0.8.1-incubating</a>
                             </li class="topnav-page-selection">
                         
@@ -305,6 +309,8 @@
         
             
         
+            
+        
     
 
     
@@ -411,6 +417,10 @@
                     
                         <li>
                             <a href="../self-optimizing/">Self-Optimizing</a>
+                        </li>
+                    
+                        <li>
+                            <a href="../process/">Processes</a>
                         </li>
                     
                         <li>
@@ -553,6 +563,14 @@
                             <a href="../mixed-hive-format/">Mixed-Hive</a>
                         </li>
                     
+                        <li>
+                            <a href="../hudi-format/">Hudi</a>
+                        </li>
+                    
+                        <li>
+                            <a href="../lance-format/">Lance</a>
+                        </li>
+                    
                 </ul>
         </div>
             
@@ -659,7 +677,7 @@
                         <p>This documentation reflects the <code>latest</code> development version and may change before the next official release.</p>
                         <p>
                             For the latest stable documentation, see
-                            <a href="https://amoro.apache.org/docs/latest/../../docs/0.8.1/"><strong>0.8.1-incubating</strong></a>.
+                            <a href="https://amoro.apache.org/docs/latest/../../docs/0.9.0/"><strong>0.9.0-incubating</strong></a>.
                         </p>
                     </div>
                     <!--
@@ -725,7 +743,7 @@ You can view the current watermark of the table in the table details on the AMS 
 <h2 id="modify-table">Modify table</h2>
 <p>After logging into the AMS dashboard, go to the <code>Terminal</code> and enter the
 modification statement to complete the table modification. The current <code>Terminal</code> uses Spark Engine to execute SQL. For
-more information on modifying tables, please refer to the syntax guide <a href="../spark-ddl#alter-statement">Spark DDL</a>.</p>
+more information on modifying tables, please refer to the syntax guide <a href="../spark-ddl/#alter-table">Spark DDL</a>.</p>
 <h2 id="upgrade-a-hive-table">Upgrade a Hive table</h2>
 <p>Amoro supports <a href="../mixed-hive-format/">Mixed-Hive format</a> table, which combines the capabilities of Hive formats to directly implement new table formats on top of Hive.</p>
 <p>After logging into the AMS dashboard, select a table under a certain Hive Catalog from the <code>Tables</code> menu to perform the upgrade operation.</p>
@@ -799,7 +817,16 @@ Note that timestamp, timestampz, and long field types use UTC, while others use 
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sql" data-lang="sql"><span style="display:flex;"><span><span style="color:#66d9ef">DROP</span> <span style="color:#66d9ef">TABLE</span> test_db.test_log_store;
 </span></span></code></pre></div><p>The current terminal is using the Spark engine to execute SQL. For more information about deleting tables, you can refer to  <a href="../spark-ddl/#drop-table">Spark DDL</a>.</p>
 <h2 id="explore-table-details">Explore table details</h2>
-<p>The Amoro Tables details page provides multiple tabs to display the status of the table from various dimensions, mainly including:</p>
+<p>Open <strong>Tables</strong>, choose a table in the catalog tree on the left, and select
+<strong>Details</strong>.</p>
+<p><strong>Schema</strong> lists the fields, types, required flags, and descriptions. For a
+partitioned table, <strong>Partition Key</strong> shows each partition field, its source
+field, and the transform applied to it. The <strong>Primary Key</strong> section appears
+when the table reports a primary key.</p>
+<p><strong>Base Table Metrics</strong> shows the file count, total size, average file size,
+and last commit time when available. <strong>Change Table Metrics</strong> appears when
+the table reports change metrics. <strong>Properties</strong> lists the table&rsquo;s
+configuration as key-value pairs.</p>
 <table>
 	<thead>
 			<tr>
@@ -810,7 +837,7 @@ Note that timestamp, timestampz, and long field types use UTC, while others use 
 	<tbody>
 			<tr>
 					<td>Details</td>
-					<td>Display the table&rsquo;s schema, primary key configuration, partition configuration, properties; as well as the metric information of the files stored in ChangeStore and BaseStore, including the number of files and average file size, as well as the latest submission time of the files.</td>
+					<td>Inspect the schema, keys, file metrics, and properties.</td>
 			</tr>
 			<tr>
 					<td>Files</td>
@@ -822,7 +849,15 @@ Note that timestamp, timestampz, and long field types use UTC, while others use 
 			</tr>
 			<tr>
 					<td>Optimizing</td>
-					<td>Display all the self-optimizing processes of the table, each record shows the number and average size of files before and after Optimize, as well as the execution time of each process.</td>
+					<td>Review self-optimizing processes and their tasks for the current table.</td>
+			</tr>
+			<tr>
+					<td>Cleanup</td>
+					<td>View cleanup runs, such as snapshot expiration and orphan file cleanup.</td>
+			</tr>
+			<tr>
+					<td>Profiling</td>
+					<td>View profiling runs, such as automatic Iceberg tag creation.</td>
 			</tr>
 			<tr>
 					<td>Operations</td>
@@ -830,11 +865,43 @@ Note that timestamp, timestampz, and long field types use UTC, while others use 
 			</tr>
 	</tbody>
 </table>
-<p><img src="../images/admin/table_metrics.png" alt="table-details"></p>
-<p><img src="../images/admin/table_optimizer_history.png" alt="table-optimize-history"></p>
+<p><img src="../images/admin/table_metrics.png" alt="Details tab of a partitioned Iceberg table showing schema, file metrics, and properties"></p>
+<h3 id="review-a-tables-optimizing-history">Review a table&rsquo;s optimizing history</h3>
+<p>Open <strong>Tables</strong>, select a table, and choose the <strong>Optimizing</strong> tab.
+Select <strong>Type</strong> or <strong>Status</strong> to filter the process history. The results refresh
+as soon as you change a filter.</p>
+<p>Each process shows its start and finish times and duration. <strong>Tasks</strong> shows
+successful tasks out of the total. <strong>Input</strong> and <strong>Output</strong> show the total size
+and count of the files. Select a <strong>Process ID</strong> to see the tasks for that run.</p>
+<p><img src="../images/admin/table_optimizer_history.png" alt="Table Optimizing history with one successful minor process"></p>
+<h3 id="review-cleanup-and-profiling-history">Review cleanup and profiling history</h3>
+<p>Open <strong>Tables</strong>, select a table, and choose <strong>Cleanup</strong> or <strong>Profiling</strong>.
+Use <strong>Type</strong> and <strong>Status</strong> to filter the history. Both tabs show each run&rsquo;s
+process ID, start time, type, status, duration, and finish time. Expand a row
+to see the summary when the process provides one.</p>
+<p><img src="../images/admin/table_cleanup_history.png" alt="Cleanup history showing an example snapshot expiration run"></p>
+<p><img src="../images/admin/table_profiling_history.png" alt="Profiling history showing an example automatic Iceberg tag creation run"></p>
+<h3 id="inspect-snapshot-history">Inspect snapshot history</h3>
+<p>In <strong>Tables</strong>, open an Iceberg table and select <strong>Snapshots</strong> to inspect its commit history. Open the selector at the top, switch between <strong>branches</strong> and <strong>tags</strong>, and choose an existing ref. The list updates to show snapshots reachable from that ref. The <strong>Operation</strong> dropdown filters to <strong>all</strong>, <strong>optimizing</strong>, or <strong>non-optimizing</strong> commits to separate self-optimizing commits from other commits.</p>
+<p>The history table includes:</p>
+<ul>
+<li><strong>Snapshot ID</strong>: unique identifier; click it to view the files added or removed in that snapshot.</li>
+<li><strong>Operation</strong>: type of commit, such as append or overwrite.</li>
+<li><strong>Records</strong>: total records reported in the snapshot summary, rather than records changed by this commit.</li>
+<li><strong>File Count</strong>: total number of data and delete files recorded for this snapshot.</li>
+<li><strong>Commit Time</strong>: when the snapshot was created.</li>
+</ul>
+<p>Click any snapshot ID to open a details view showing file-level changes: whether each file was added or removed, its name, partition, type, size, commit time, and path. Use the <strong>All</strong> breadcrumb to return to snapshot history. The selector resets to <strong>main</strong> and <strong>all</strong>; reapply the branch, tag, or operation filter if needed.</p>
+<p>Optionally, toggle the <strong>Charts</strong> control to plot cumulative records and file counts over time; the charts show the selected history.</p>
+<p><img src="../images/admin/table_snapshot_history.png" alt="Snapshots history list with branch selector and operation filter"></p>
+<p><img src="../images/admin/table_snapshot_details.png" alt="Snapshot details showing file changes for selected snapshot"></p>
 <h2 id="explore-self-optimizing-status">Explore self-optimizing status</h2>
-<p>The Optimizing page displays self-optimizing status of all tables.
-<img src="../images/admin/optimizer_metrics.png" alt="optimizing-metrics"></p>
+<p>Open <strong>Optimizing</strong> in the sidebar and select <strong>Tables</strong> to check the current
+optimizing status across tables. Filter by <strong>Optimizer Group</strong>, database or
+table name, or select one or more statuses in <strong>Action</strong>. Choose <strong>Search</strong> to
+apply the filters or <strong>Reset</strong> to clear them. Select a table name to open its
+details page.</p>
+<p><img src="../images/admin/optimizer_metrics.png" alt="Optimizing Tables view filtered by database and table name"></p>
 <ul>
 <li><strong>Optimizing Status</strong>: The current optimizing status of the table, including idle, pending, planning, minor, major, full, committing.
 <ul>
@@ -853,6 +920,17 @@ Note that timestamp, timestampz, and long field types use UTC, while others use 
 <li><strong>Quota</strong>: The maximum number of optimizer resources that can be allocated to each table.</li>
 <li><strong>Quota Occupation</strong>: The ratio of the actual optimizer thread execution time used by a table to its quota execution time within the QUOTA_LOOK_BACK_TIME window (one hour).</li>
 </ul>
+<h2 id="browse-current-table-files">Browse current table files</h2>
+<p>Open <strong>Tables</strong> and select an Iceberg table, then go to the <strong>Files</strong> tab. For partitioned tables, the Files tab first shows a partition list with columns <strong>Partition</strong>, <strong>File Count</strong>, <strong>Size</strong>, and <strong>Last Commit Time</strong>.</p>
+<ul>
+<li>Use <strong>Filter partitions</strong> at the top to find partitions by substring. Press <strong>Enter</strong> to apply the filter; click the clear icon to clear it and show the full partition list.</li>
+<li>Click a partition name to open its current files. The file list includes <strong>File</strong>, <strong>File Type</strong>, <strong>Size</strong>, <strong>Commit Time</strong>, <strong>Commit ID</strong>, and <strong>Path</strong>.</li>
+<li>The <strong>All</strong> breadcrumb returns you to the partition list while retaining the partition filter. To see all partitions again, clear the filter with the clear icon.</li>
+<li>Use the pagination controls at the bottom to switch pages or change the number of files per page.</li>
+</ul>
+<p>For unpartitioned Iceberg tables, the partition list and filter are skipped, and the current files list is shown directly without an <strong>All</strong> breadcrumb.</p>
+<p><img src="../images/admin/table_file_partitions.png" alt="Partitions overview for an Iceberg table with two partitions"></p>
+<p><img src="../images/admin/table_partition_files.png" alt="Current files for the alpha partition, showing the second page at 25 files per page"></p>
 </div>
                 
                     
@@ -900,8 +978,15 @@ Note that timestamp, timestampz, and long field types use UTC, while others use 
       </ul>
     </li>
     <li><a href="#delete-table">Delete table</a></li>
-    <li><a href="#explore-table-details">Explore table details</a></li>
+    <li><a href="#explore-table-details">Explore table details</a>
+      <ul>
+        <li><a href="#review-a-tables-optimizing-history">Review a table&rsquo;s optimizing history</a></li>
+        <li><a href="#review-cleanup-and-profiling-history">Review cleanup and profiling history</a></li>
+        <li><a href="#inspect-snapshot-history">Inspect snapshot history</a></li>
+      </ul>
+    </li>
     <li><a href="#explore-self-optimizing-status">Explore self-optimizing status</a></li>
+    <li><a href="#browse-current-table-files">Browse current table files</a></li>
   </ul>
 </nav>
     </div>
